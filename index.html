@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Undertale風ゲーム</title>
+  <style>
+    body { margin: 0; background: black; }
+    canvas { display: block; margin: auto; background: #000; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="640" height="480"></canvas>
+  <script src="game.js"></script>
+</body>
+</html>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let player = { x: 300, y: 220, size: 32, color: 'white', speed: 5 };
+
+const keys = {};
+
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+function update() {
+  if (keys['ArrowUp']) player.y -= player.speed;
+  if (keys['ArrowDown']) player.y += player.speed;
+  if (keys['ArrowLeft']) player.x -= player.speed;
+  if (keys['ArrowRight']) player.x += player.speed;
+
+  draw();
+  requestAnimationFrame(update);
+}
+
+function draw() {
+  ctx.fillStyle = 'black';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // プレイヤー描画
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+}
+
+update();
+const walls = [
+  { x: 100, y: 100, width: 200, height: 20 },
+  { x: 400, y: 300, width: 20, height: 150 }
+];
+
+function draw() {
+  ctx.fillStyle = 'black';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = 'white';
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  ctx.fillStyle = 'gray';
+  walls.forEach(wall => ctx.fillRect(wall.x, wall.y, wall.width, wall.height));
+}
+const enemies = [
+  { x: 200, y: 150, size: 32, color: 'red' }
+];
+
+function checkCollision(a, b) {
+  return a.x < b.x + b.size &&
+         a.x + a.size > b.x &&
+         a.y < b.y + b.size &&
+         a.y + a.size > b.y;
+}
+
+function update() {
+  if (keys['ArrowUp']) player.y -= player.speed;
+  if (keys['ArrowDown']) player.y += player.speed;
+  if (keys['ArrowLeft']) player.x -= player.speed;
+  if (keys['ArrowRight']) player.x += player.speed;
+
+  // 敵との衝突判定
+  enemies.forEach(enemy => {
+    if (checkCollision(player, enemy)) {
+      alert('戦闘開始！');
+      // 戦闘シーンに移行する処理を書く
+    }
+  });
+
+  draw();
+  requestAnimationFrame(update);
+}
+
+function draw() {
+  ctx.fillStyle = 'black';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+
+  enemies.forEach(enemy => {
+    ctx.fillStyle = enemy.color;
+    ctx.fillRect(enemy.x, enemy.y, enemy.size, enemy.size);
+  });
+
+  ctx.fillStyle = 'gray';
+  walls.forEach(wall => ctx.fillRect(wall.x, wall.y, wall.width, wall.height));
+}
+let bgm = new Audio('bgm.mp3');
+bgm.loop = true;
+bgm.play();
+
+let attackSound = new Audio('attack.wav');
+attackSound.play();
